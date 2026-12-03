@@ -1,0 +1,60 @@
+{
+  "folders": [
+    {
+      "name": "ChatZST python",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "chatzst.ev3Host": "ev3dev.local",
+    "files.eol": "\n",
+    "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe"
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-python.python"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "EV3: Skopiuj robot.py",
+        "type": "process",
+        "command": "scp",
+        "args": [
+          "${workspaceFolder}/robot.py",
+          "robot@${config:chatzst.ev3Host}:~/ChatZST_robot.py"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "EV3: Wgraj robot.py",
+        "dependsOn": "EV3: Skopiuj robot.py",
+        "type": "process",
+        "command": "ssh",
+        "args": [
+          "robot@${config:chatzst.ev3Host}",
+          "chmod u+x ~/ChatZST_robot.py"
+        ],
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "EV3: Wgraj i uruchom",
+        "dependsOn": "EV3: Wgraj robot.py",
+        "type": "process",
+        "command": "ssh",
+        "args": [
+          "-t",
+          "robot@${config:chatzst.ev3Host}",
+          "chmod +x ~/ChatZST_robot.py && ~/ChatZST_robot.py"
+        ],
+        "problemMatcher": []
+      }
+    ]
+  }
+}
